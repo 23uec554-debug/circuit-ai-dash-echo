@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101820">
+  <title>Circuit AI × Dash Echo — Smart Glasses Companion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <a class="brand" href="#"><b>⌁</b> CIRCUIT<span>AI</span> <em>× DASH ECHO</em></a>
+    <small id="sdkBadge">● DASH GLASSES PROTOTYPE</small>
+    <nav class="navlinks">
+      <a href="#echo-console">Hey Echo</a>
+      <a href="#capture-zone">Still Capture</a>
+      <a href="#companion-actions">Actions</a>
+      <a href="#architecture">Hardware &amp; SDK</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <label>DASH GLASSES COMPANION · CIRCUIT STUDY</label>
+        <h1>See the circuit.<br><span>Hear the</span> <i>why.</i></h1>
+        <p>Say <strong>“Hey Echo”</strong> on Dash Glasses to snap a single still circuit photo, analyze components with Vision AI, listen through open-ear speakers, or trigger reminders and emails on your phone or laptop.</p>
+        <div class="tags">
+          <span>⌁ “Hey Echo” wake-word</span>
+          <span>◎ Still capture (no live video)</span>
+          <span>◖ Open-ear audio</span>
+          <span>↗ Phone &amp; laptop actions</span>
+        </div>
+      </div>
+      <div class="hero-visual panel">
+        <img src="{{ url_for('static', filename='images/dash_echo_hero.jpg') }}" alt="Dash Echo smart glasses beside a circuit schematic and breadboard">
+        <div class="hero-caption">
+          <span>DASH GLASSES HARDWARE</span>
+          <small>Dual front camera pods · Noise-canceling mics · Open-ear speakers · Clear lenses</small>
+        </div>
+      </div>
+    </section>
+
+    <section id="echo-console" class="echo-console">
+      <div class="heading">
+        <div>
+          <label>01 / WAKE-WORD &amp; VOICE AI</label>
+          <h2>“Hey Echo” Hands-Free Bar</h2>
+        </div>
+        <div class="audio-prefs">
+          <label class="toggle">
+            <input id="autoSpeak" type="checkbox" checked>
+            <span>Open-ear auto-speak</span>
+          </label>
+          <span id="echoState" class="pill idle">● IDLE · SAY “HEY ECHO”</span>
+        </div>
+      </div>
+
+      <div class="panel echo-panel">
+        <div class="echo-controls">
+          <button id="wakeToggle" class="secondary">🎙 Start “Hey Echo” Listener</button>
+          <button id="simulateWake" class="secondary">⚡ Simulate “Hey Echo”</button>
+          <button id="recordClip" class="secondary" title="Record a noise-canceled voice clip for Whisper transcription">● Voice Clip</button>
+          <button id="stopSpeech" class="secondary hide">■ Mute Speaker</button>
+        </div>
+
+        <div class="echo-input-row">
+          <input id="echoInput" placeholder="Say “Hey Echo…” or type a command (e.g. explain this circuit, remind me in 20m to buy 10k resistors, email summary)">
+          <button id="echoSend" class="primary-sm">Run Echo <b>↗</b></button>
+        </div>
+
+        <div class="chips">
+          <button class="chip" data-cmd="Hey Echo, explain this circuit">“Hey Echo, explain this circuit”</button>
+          <button class="chip" data-cmd="Hey Echo, remind me in 30 minutes to test the voltage divider">“Remind me in 30m to test the circuit”</button>
+          <button class="chip" data-cmd="Hey Echo, email this circuit summary to my lab partner">“Email circuit summary”</button>
+          <button class="chip" data-cmd="Hey Echo, save structured lab notes">“Save lab notes”</button>
+        </div>
+
+        <div id="echoTranscript" class="echo-reply hide"></div>
+      </div>
+    </section>
+
+    <section id="capture-zone" class="workspace">
+      <div class="heading">
+        <div>
+          <label>02 / STILL CAMERA &amp; IMAGE INPUT</label>
+          <h2>Capture a single frame</h2>
+        </div>
+        <small>STILL SNAPSHOT ONLY (NO LIVE STREAMING) &nbsp;/&nbsp; PNG · JPG · WEBP · MAX 10 MB</small>
+      </div>
+
+      <div class="grid">
+        <div class="panel">
+          <div class="mode-bar">
+            <button id="openCameraBtn" class="secondary">📷 Open Camera Viewfinder</button>
+            <span class="cam-note">Camera shuts off immediately after capturing 1 still image.</span>
+          </div>
+
+          <input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+
+          <div id="cameraBox" class="camera-box hide">
+            <video id="video" autoplay playsinline muted></video>
+            <div class="cam-actions">
+              <button id="snapBtn" class="primary-sm">◎ Snap Still Frame</button>
+              <button id="closeCameraBtn" class="secondary">Cancel</button>
+            </div>
+          </div>
+
+          <div id="drop" class="drop">
+            <div class="upload">↑</div>
+            <h3>Drop your circuit still image here</h3>
+            <p>or <button id="browse" class="link" type="button">browse files</button> from your device</p>
+            <small>◎ A clear, straight-on schematic or breadboard photo works best</small>
+          </div>
+
+          <div id="previewbox" class="previewbox hide">
+            <img id="preview" alt="Circuit still image preview">
+            <div>
+              <div><strong id="filename"></strong><span id="filesize"></span></div>
+              <button id="remove" title="Remove image">×</button>
+            </div>
+          </div>
+
+          <button id="analyze" class="primary" disabled>Analyze still image with Vision AI <b>↗</b></button>
+          <p class="privacy">◇ Only the captured still frame is sent to the configured Groq AI model (no continuous video stream).</p>
+        </div>
+
+        <aside class="panel side">
+          <img class="side-img" src="{{ url_for('static', filename='images/dash_echo_workflow.jpg') }}" alt="Dash Echo open-ear speaker acoustic waves">
+          <label>OPEN-EAR &amp; VISION PIPELINE</label>
+          <h3>From one snapshot to clear audio &amp; notes.</h3>
+          <ul>
+            <li><em>01</em>Circuit type identification</li>
+            <li><em>02</em>Component &amp; value detection</li>
+            <li><em>03</em>Connection breakdown</li>
+            <li><em>04</em>Step-by-step working</li>
+            <li><em>05</em>Open-ear spoken brief + equations</li>
+          </ul>
+          <small>Built for hands-free electronics study.</small>
+        </aside>
+      </div>
+    </section>
+
+    <section id="results" class="hide results">
+      <div class="heading">
+        <div>
+          <label>03 / VISION AI &amp; OPEN-EAR OUTPUT</label>
+          <h2>Your circuit, explained</h2>
+        </div>
+        <div class="result-btns">
+          <button id="readBrief" class="secondary">◖ Speak Open-Ear Brief</button>
+          <button id="read" class="secondary">▶ Read Full Breakdown</button>
+        </div>
+      </div>
+
+      <div id="spokenCard" class="panel spoken-card hide">
+        <label>OPEN-EAR SPEAKER BRIEF</label>
+        <p id="spokenSummary"></p>
+      </div>
+
+      <div class="panel">
+        <div class="status">● VISION ANALYSIS COMPLETE <span id="model"></span></div>
+        <article id="analysis"></article>
+        <p class="disclaimer">AI can misread complex or low-quality images. Verify component values and connections before powering or building any circuit.</p>
+      </div>
+
+      <div class="panel follow">
+        <label>GO DEEPER · VOICE OR TEXT</label>
+        <h3>Have a follow-up question?</h3>
+        <p>Ask about a component, connection, formula, or uncertainty using noise-canceled speech or text.</p>
+        <div class="askrow">
+          <input id="question" placeholder="e.g. Why is this capacitor connected across the supply?">
+          <button id="ask" title="Ask follow-up">↑</button>
+          <button id="voice" title="Speak your follow-up question">🎙</button>
+        </div>
+        <div id="answer" class="answer hide"></div>
+      </div>
+    </section>
+
+    <section id="companion-actions" class="actions-section">
+      <div class="heading">
+        <div>
+          <label>04 / PHONE &amp; LAPTOP OUTPUTS</label>
+          <h2>Companion Device Actions</h2>
+        </div>
+        <div class="quick-act-btns">
+          <button id="quickRemind" class="secondary">+ Quick Reminder</button>
+          <button id="quickEmail" class="secondary">✉ Draft Email</button>
+          <button id="quickNote" class="secondary">↓ Save Lab Note</button>
+        </div>
+      </div>
+
+      <div id="actionList" class="action-list">
+        <div class="panel empty-actions">
+          <p>No phone or laptop actions triggered yet. Try saying <strong>“Hey Echo, remind me in 15 minutes to check R2”</strong> or click a quick action above after analyzing a circuit.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture" class="how">
+      <label>05 / DASH GLASSES HARDWARE &amp; AI PLATFORM</label>
+      <h2>Designed around Dash Glasses capabilities.</h2>
+
+      <div class="hw-grid">
+        <div class="panel hw-card">
+          <img src="{{ url_for('static', filename='images/dash_glasses_spec.png') }}" alt="Dash Glasses multi-angle hardware view">
+        </div>
+        <div class="steps-stack">
+          <div class="step">
+            <b>01</b>
+            <h3>🎙 &nbsp; Noise-Canceling Voice + “Hey Echo”</h3>
+            <p>Say “Hey Echo” to wake the assistant. Noise-canceling microphones capture your command cleanly at the workbench.</p>
+          </div>
+          <div class="step">
+            <b>02</b>
+            <h3>◎ &nbsp; Still-Image Camera (No Video Stream)</h3>
+            <p>Captures a single high-detail circuit snapshot for Vision AI—preserving battery and privacy without live video streaming.</p>
+          </div>
+          <div class="step">
+            <b>03</b>
+            <h3>◖ &nbsp; Open-Ear Speakers + Device Actions</h3>
+            <p>Speaks concise explanations into your ears while triggering reminders (.ics), emails, and lab notes on your phone or laptop.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="note">
+        ⌁ &nbsp;
+        <p><strong>Dash Glasses SDK &amp; AI Platform scope:</strong> The Dash Glasses platform provides access to these inputs/outputs along with Text AI, Voice AI, and Vision AI. This web app prototypes that end-to-end Circuit AI workflow; direct Dash Glasses SDK compilation and live customer deployment are out of scope for this assignment.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand" href="#"><b>⌁</b> CIRCUIT<span>AI</span></a>
+    <small>Dash Echo Companion Prototype · Groq Vision, Voice &amp; Text AI</small>
+    <small>EDUCATIONAL PROTOTYPE · NOT A SAFETY TOOL</small>
+  </footer>
+
+  <div id="toast" role="status"></div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
